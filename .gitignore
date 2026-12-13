@@ -8,3 +8,9 @@ coverage/
 !.env.example
 database/data/*.db
 database/data/*.db-*
+
+secrets/
+
+preuves/
+
+*.tar
