@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: {name: docvault-admission}
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: require-limits
+      match: {any: [{resources: {kinds: [Pod], namespaces: [docvault]}}]}
+      validate:
+        message: "requests/limits CPU et memoire obligatoires."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  limits: {memory: "?*", cpu: "?*"}
+    - name: no-latest-tag
+      match: {any: [{resources: {kinds: [Pod], namespaces: [docvault]}}]}
+      validate:
+        message: "Le tag :latest est interdit."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
+    - name: allowed-registries
+      match: {any: [{resources: {kinds: [Pod], namespaces: [docvault]}}]}
+      validate:
+        message: "Registre non autorise."
+        pattern:
+          spec:
+            containers:
+              - image: "docvault-* | busybox:* | nginx:*"

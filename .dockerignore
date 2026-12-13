@@ -1,0 +1,12 @@
+.git
+node_modules
+dist
+secrets
+preuves
+k8s
+frontend.zip
+database/data
+*.db
+*.db-shm
+*.db-wal
+.env

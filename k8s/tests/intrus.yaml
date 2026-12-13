@@ -1,0 +1,25 @@
+# Pod durci mais non autorise : il ne doit PAS pouvoir joindre le backend
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intrus
+  namespace: docvault
+  labels: {app: intrus}
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: intrus
+      image: busybox:1.36
+      command: ["wget", "-T", "5", "-qO-", "http://backend:3001/api/health"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: {drop: ["ALL"]}
+      resources:
+        requests: {cpu: 10m, memory: 16Mi}
+        limits: {cpu: 50m, memory: 32Mi}
